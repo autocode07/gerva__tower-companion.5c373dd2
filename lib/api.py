@@ -111,24 +111,6 @@ class APIv1(object):
             msg = "Failed to get {0} - {1}".format(url, error)
             raise APIError(msg)
 
-    def job_info(self, job_id):
-        """
-        returns a lot of data (json format) about job_is
-
-        Args:
-            job_id (str): job_id
-
-        Returns:
-            (json object): response from remote service
-
-        Raises:
-            APIError
-        """
-        url = "{0}/unified_jobs/".format(self.api_url)
-        params = {'id': job_id}
-        request = self._get_json(url, params=params)
-        return request
-
     def _get_id(self, name, endpoint):
         result = self._get_data(name=name, endpoint=endpoint)
         count = result['count']
@@ -273,23 +255,6 @@ class APIv1(object):
         """
         return "https://{0}/{1}".format(self.host, data['url'])
 
-    def job_stdout(self, url, output_format):
-        """
-        Get the current job stdout
-
-        Args:
-            url (str): a stdout url
-            output_format (str): can be text, ansi
-        Returns:
-            (str): output of the job
-        Raises:
-            APIError
-        """
-        url = "{0}/stdout".format(url)
-        params = {'format': output_format}
-        result = self._get(url, params=params, data={})
-        return result.text
-
     def job_status(self, job_url):
         """
         Returns the job status string from the job_url
@@ -366,18 +331,6 @@ class APIv1(object):
             APIError
         """
         return self._get_data(name=name, endpoint='credentials')
-
-    def credential_id(self, name):
-        """
-        Returns the inventory id of a given name
-
-        Args:
-            name (str): name of the inventory
-
-        Returns:
-            (str): id of the inventory
-        """
-        return self._get_id(name=name, endpoint='credentials')
 
     def job_url(self, job_id):
         """
