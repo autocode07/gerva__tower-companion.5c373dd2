@@ -189,6 +189,16 @@ class APIv1(object):
         return self._get_id(name=name, endpoint='job_templates')
 
     def launch_template_id(self, template_id, extra_vars):
+        # extra vars are all good
+        request = self._post(url, params={}, data=extra_vars)
+        # extra_vars need to be validated
+        for extra_var in extra_vars:
+            if validate.extra_var(extra_var) is False:
+                msg = 'Failed to validate extra variable: {0}'.format(extra_var)
+                raise APIError(msg)
+            extra_vars = {'extra_vars': extra_vars}
+        else:
+            extra_vars = {}
         """
         Launch a template job
 
@@ -202,19 +212,9 @@ class APIv1(object):
         Raises:
             APIError
         """
+        return json.loads(request.text)
         url = "{0}/job_templates/{1}/launch/".format(self.api_url,
                                                      template_id)
-        # extra_vars need to be validated
-        for extra_var in extra_vars:
-            if validate.extra_var(extra_var) is False:
-                msg = 'Failed to validate extra variable: {0}'.format(extra_var)
-                raise APIError(msg)
-            extra_vars = {'extra_vars': extra_vars}
-        else:
-            extra_vars = {}
-        # extra vars are all good
-        request = self._post(url, params={}, data=extra_vars)
-        return json.loads(request.text)
 
     def adhoc_to_api(self, adhoc):
         """
